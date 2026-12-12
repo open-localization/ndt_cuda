@@ -49,12 +49,10 @@ jobs:
           gpu: nvidia/h100
           cuda-toolkit: "13.0"
 
-      # The simulator needs a shared CUDA runtime, and CMakeLists.txt links
-      # CUDA::cudart_static, so this job (and only this job) switches it with sed.
+      # The simulator needs a shared CUDA runtime (CMAKE_CUDA_RUNTIME_LIBRARY=Shared).
       # 90-virtual embeds PTX only, which the simulator runs.
       - name: Configure
         run: |
-          sed -i 's/CUDA::cudart_static/CUDA::cudart/' ndt_cuda/CMakeLists.txt
           cmake -S ndt_cuda -B build \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_PREFIX_PATH=/usr/local/cuda-13.0 \

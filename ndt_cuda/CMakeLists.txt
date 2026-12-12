@@ -96,10 +96,17 @@ if(NDT_CUDA_HAVE_CUDA)
   target_compile_definitions(ndt_cuda PUBLIC ${NDT_CUDA_PCL_DEFINITIONS})
   target_compile_features(ndt_cuda PUBLIC cxx_std_17)
   target_compile_options(ndt_cuda PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:-lineinfo>)
-  # The CUDA runtime is linked statically: at runtime only the NVIDIA driver is needed.
+  # The CUDA runtime is linked statically by default: at runtime only the NVIDIA driver is needed.
+  # -DCMAKE_CUDA_RUNTIME_LIBRARY=Shared links the shared one instead.
+  string(TOUPPER "${CMAKE_CUDA_RUNTIME_LIBRARY}" NDT_CUDA_RUNTIME_LIBRARY)
+  if(NDT_CUDA_RUNTIME_LIBRARY STREQUAL "SHARED")
+    set(NDT_CUDA_RUNTIME_TARGET CUDA::cudart)
+  else()
+    set(NDT_CUDA_RUNTIME_TARGET CUDA::cudart_static)
+  endif()
   target_link_libraries(ndt_cuda
     PUBLIC pcl_common pcl_registration Eigen3::Eigen
-    PRIVATE CUDA::cudart_static
+    PRIVATE ${NDT_CUDA_RUNTIME_TARGET}
   )
 endif()
 
